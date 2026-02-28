@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,8 @@
             --doe-maroon: #800000;
             --doe-gold: #ffcc00;
             --privacy-bg: #121212;
-            --privacy-text: #2a2a2a; /* Hard to see for bystanders */
+            --privacy-text: #2a2a2a;
+            /* Hard to see for bystanders */
             --focused-text: #ffffff;
             --success-green: #1b5e20;
         }
@@ -32,7 +34,7 @@
             padding: 15px;
             text-align: center;
             border-bottom: 5px solid var(--doe-gold);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
         }
 
         .gov-text {
@@ -61,7 +63,7 @@
             width: 100%;
             max-width: 480px;
             border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
             padding: 25px;
             box-sizing: border-box;
         }
@@ -136,7 +138,7 @@
             border-top: 8px solid var(--doe-maroon);
             padding: 25px;
             border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             animation: slideUp 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67);
         }
 
@@ -157,8 +159,14 @@
             font-size: 15px;
         }
 
-        .data-label { color: #666; }
-        .data-value { font-weight: 600; color: #111; }
+        .data-label {
+            color: #666;
+        }
+
+        .data-value {
+            font-weight: 600;
+            color: #111;
+        }
 
         .university-badge {
             background: linear-gradient(135deg, #1b5e20, #2e7d32);
@@ -198,7 +206,7 @@
         .possibility-card:hover {
             transform: scale(1.02);
             background: #fff;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
         }
 
         .pos-uni {
@@ -251,12 +259,21 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         footer {
@@ -267,20 +284,23 @@
         }
     </style>
 </head>
+
 <body>
 
     <header>
-        
+
         <div class="title-text">University Selection and Boat round Predictor</div>
     </header>
 
     <div class="main-container">
         <div class="card">
-            <p class="instruction">Enter your A/L Index Number or NIC Number to check university selection predictions.</p>
-            
+            <p class="instruction">Enter your A/L Index Number or NIC Number to check university selection predictions.
+            </p>
+
             <label class="input-label">Index / NIC Number</label>
-            <input type="text" id="identifier" class="privacy-input" placeholder="••••••••" maxlength="12" autocomplete="off">
-            
+            <input type="text" id="identifier" class="privacy-input" placeholder="••••••••" maxlength="12"
+                autocomplete="off">
+
             <button class="btn-submit" id="submitBtn">CHECK SELECTION</button>
 
             <!-- Buffer/Loader -->
@@ -303,20 +323,22 @@
     <!-- Firebase SDKs -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
         import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAhgK_yy1gySmtKb6Y6NGbaBvVAk2XaT3A",
-            authDomain: "trip-tracker-57ce0.firebaseapp.com",
-            databaseURL: "https://trip-tracker-57ce0-default-rtdb.firebaseio.com",
-            projectId: "trip-tracker-57ce0",
-            storageBucket: "trip-tracker-57ce0.firebasestorage.app",
-            messagingSenderId: "236146303848",
-            appId: "1:236146303848:web:933f1e79e8a97687db6cdd",
-            measurementId: "G-ZBPCS6QPR5"
+            apiKey: "AIzaSyCfB3v0KUKDJFBXPPFWVjQAnsp9KmiQc2o",
+            authDomain: "altn-6fe1d.firebaseapp.com",
+            databaseURL: "https://altn-6fe1d-default-rtdb.firebaseio.com",
+            projectId: "altn-6fe1d",
+            storageBucket: "altn-6fe1d.firebasestorage.app",
+            messagingSenderId: "768410289641",
+            appId: "1:768410289641:web:74a648cc028a2da36e7778",
+            measurementId: "G-87TCL67DHQ"
         };
 
         const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
         const db = getDatabase(app);
 
         const submitBtn = document.getElementById('submitBtn');
@@ -336,6 +358,17 @@
                 loader.style.display = 'none';
                 submitBtn.disabled = false;
 
+                // Log all queries to Firebase
+                try {
+                    const logRef = ref(db, 'queries');
+                    await push(logRef, {
+                        input: val,
+                        timestamp: new Date().toISOString()
+                    });
+                } catch (e) {
+                    console.error("Firebase logging failed:", e);
+                }
+
                 if (val === "1561408") {
                     showSuccess({
                         name: "Nethmal Gunasekara",
@@ -347,7 +380,7 @@
                             { uni: "University of Kelaniya", degree: "B.Sc. in Biological Science" }
                         ]
                     });
-                } 
+                }
                 else if (val === "1561416") {
                     showSuccess({
                         name: "Nethmal Gunasekara",
@@ -358,18 +391,10 @@
                             { uni: "University of Jaffna", degree: "B.Sc. in Biological Science" }
                         ]
                     });
-                } 
+                }
                 else {
                     resultContainer.innerHTML = `<div class="error-msg">We couldn't get enough data to predict anything for this ID.</div>`;
                     resultContainer.style.display = 'block';
-
-                    try {
-                        const logRef = ref(db, 'unpredicted_queries');
-                        await push(logRef, {
-                            input: val,
-                            timestamp: new Date().toISOString()
-                        });
-                    } catch (e) { console.error(e); }
                 }
             }, 3000);
         });
@@ -413,4 +438,5 @@
         }
     </script>
 </body>
+
 </html>
